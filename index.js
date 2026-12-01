@@ -6,7 +6,6 @@ const app = express();
 let sock = null;
 let pairingCode = null;
 let isConnected = false;
-let lastNumber = '';
 
 async function startBot() {
   const { state, saveCreds } = await useMultiFileAuthState('./auth');
@@ -49,4 +48,13 @@ app.get('/', (req, res) => {
   `);
 });
 
-app.get('/pair', async
+app.get('/pair', async (req, res) => {
+  try {
+    let number = req.query.number.replace(/[^0-9]/g, '');
+    if (!number.startsWith('967')) number = '967' + number.replace(/^0+/, '');
+    if (!sock) return res.send('البوت لسه ما اشتغل، حدث بعد 10 ثواني');
+    if (isConnected) return res.redirect('/');
+    pairingCode = await sock.requestPairingCode(number);
+    res.redirect('/');
+  } catch (e) {
+    console.log(e
